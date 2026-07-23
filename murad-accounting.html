@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f1117">
+<title>M. Murad Store — Accounts</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --card: #222639;
+    --border: #2e3350;
+    --accent: #f5a623;
+    --accent2: #e05c2a;
+    --green: #2ecc71;
+    --red: #e74c3c;
+    --blue: #3498db;
+    --purple: #9b59b6;
+    --text: #e8eaf0;
+    --muted: #8891aa;
+    --font: 'Segoe UI', system-ui, sans-serif;
+    --wa: #25D366;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; overscroll-behavior: none; }
+
+  /* TOP BAR */
+  .topbar {
+    background: linear-gradient(135deg, #1a1d27 0%, #0f1117 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 12px 14px 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topbar-logo { width: 36px; height: 36px; background: var(--accent); border-radius: 8px; display:flex; align-items:center; justify-content:center; font-size:18px; margin-right:10px; flex-shrink:0; }
+  .topbar-info { flex:1; }
+  .topbar-title { font-size: 14px; font-weight: 800; color: var(--accent); letter-spacing: 0.3px; line-height:1.2; }
+  .topbar-sub { font-size: 10px; color: var(--muted); }
+  .topbar-date { font-size: 10px; color: var(--muted); text-align: right; line-height:1.5; }
+
+  /* BOTTOM NAV */
+  .bottomnav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex; z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .nav-btn {
+    flex: 1; padding: 9px 2px 7px; background: none; border: none;
+    color: var(--muted); font-size: 9px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    transition: color 0.2s;
+  }
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn svg { width: 20px; height: 20px; }
+
+  /* PAGES */
+  .page { display: none; padding: 12px 12px 85px; }
+  .page.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px;
+    margin-bottom: 10px;
+  }
+  .card-title {
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px;
+  }
+
+  /* DASHBOARD STATS */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .stat-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; position:relative; overflow:hidden;
+  }
+  .stat-box::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:12px 12px 0 0; }
+  .stat-box.green::before { background: var(--green); }
+  .stat-box.red::before { background: var(--red); }
+  .stat-box.blue::before { background: var(--blue); }
+  .stat-box.accent::before { background: var(--accent); }
+  .stat-box.purple::before { background: var(--purple); }
+  .stat-label { font-size: 10px; color: var(--muted); margin-bottom: 5px; }
+  .stat-value { font-size: 17px; font-weight: 800; line-height:1; }
+  .stat-value.accent { color: var(--accent); }
+  .stat-value.green { color: var(--green); }
+  .stat-value.red { color: var(--red); }
+  .stat-value.blue { color: var(--blue); }
+  .stat-value.purple { color: var(--purple); }
+
+  /* STOCK DASHBOARD MINI CARDS */
+  .stock-mini-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; margin-bottom: 10px; }
+  .stock-mini {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 8px; text-align:center; cursor:pointer;
+    transition: border-color 0.2s;
+  }
+  .stock-mini:active { border-color: var(--accent); }
+  .stock-mini-icon { font-size: 20px; margin-bottom: 4px; }
+  .stock-mini-name { font-size: 10px; color: var(--muted); margin-bottom: 3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stock-mini-qty { font-size: 14px; font-weight: 800; }
+  .stock-mini-unit { font-size: 9px; color: var(--muted); }
+  .stock-mini.low { border-color: var(--red); }
+  .stock-mini.low .stock-mini-qty { color: var(--red); }
+  .stock-mini.ok .stock-mini-qty { color: var(--green); }
+
+  /* FORMS */
+  .form-row { margin-bottom: 10px; }
+  .form-row label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight:600; }
+  .form-row input, .form-row select, .form-row textarea {
+    width: 100%; background: var(--bg); border: 1.5px solid var(--border);
+    border-radius: 10px; color: var(--text); font-size: 14px;
+    padding: 11px 13px; outline: none;
+    -webkit-appearance: none; appearance: none;
+    transition: border-color 0.2s;
+  }
+  .form-row input:focus, .form-row select:focus { border-color: var(--accent); }
+  .form-row select option { background: var(--surface); }
+  .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* BUTTONS */
+  .btn {
+    padding: 12px 18px; border: none; border-radius: 10px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { opacity:0.85; transform:scale(0.97); }
+  .btn-primary { background: var(--accent); color: #111; }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-success { background: var(--green); color: #111; }
+  .btn-wa { background: var(--wa); color: #fff; font-size:14px; }
+  .btn-sm { padding: 7px 13px; font-size: 11px; border-radius: 8px; }
+  .btn-full { width: 100%; justify-content: center; }
+
+  /* WHATSAPP SHARE AREA */
+  .wa-share-row { display:flex; gap:8px; margin-top:10px; }
+  .wa-share-row .btn { flex:1; justify-content:center; }
+
+  /* LISTS */
+  .list-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 0; border-bottom: 1px solid var(--border);
+  }
+  .list-item:last-child { border-bottom: none; }
+  .list-main { font-size: 13px; font-weight: 700; }
+  .list-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .list-right { text-align: right; }
+  .amount-due { color: var(--red); font-weight: 800; }
+  .amount-paid { color: var(--green); font-weight: 800; }
+  .amount-zero { color: var(--muted); font-weight: 600; }
+
+  /* BADGE */
+  .badge {
+    display: inline-block; padding: 3px 9px; border-radius: 20px;
+    font-size: 10px; font-weight: 700;
+  }
+  .badge-red { background: rgba(231,76,60,0.15); color: var(--red); }
+  .badge-green { background: rgba(46,204,113,0.15); color: var(--green); }
+  .badge-orange { background: rgba(245,166,35,0.15); color: var(--accent); }
+  .badge-blue { background: rgba(52,152,219,0.15); color: var(--blue); }
+
+  /* SECTION HEADER */
+  .sec-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .sec-title { font-size: 16px; font-weight: 800; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75); z-index: 200;
+    align-items: flex-end;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: 20px 20px 0 0;
+    padding: 20px 16px 30px; width: 100%;
+    max-height: 90vh; overflow-y: auto;
+    border-top: 3px solid var(--accent);
+  }
+  .modal-handle { width:40px; height:4px; background:var(--border); border-radius:2px; margin:0 auto 16px; }
+  .modal-title {
+    font-size: 16px; font-weight: 800; margin-bottom: 16px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .close-btn { background: var(--card); border: none; color: var(--muted); border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-size: 16px; display:flex; align-items:center; justify-content:center; }
+
+  /* ESTIMATE / INVOICE */
+  .inv-wrap { background:#fff; color:#111; border-radius:14px; padding:0; overflow:hidden; margin-top:12px; }
+  .inv-head {
+    background: linear-gradient(135deg, #e05c2a 0%, #f5a623 100%);
+    padding: 16px; color:#fff; text-align:center;
+  }
+  .inv-shop-name { font-size:17px; font-weight:900; letter-spacing:0.5px; text-transform:uppercase; }
+  .inv-prop { font-size:11px; opacity:0.92; margin-top:2px; }
+  .inv-phone { font-size:12px; font-weight:700; margin-top:3px; letter-spacing:0.5px; }
+  .inv-body { padding:14px; }
+  .inv-meta { display:flex; justify-content:space-between; font-size:11px; color:#555; margin-bottom:10px; }
+  .inv-cust { font-size:13px; font-weight:700; color:#222; margin-bottom:10px; padding:8px 10px; background:#f8f8f8; border-radius:8px; border-left:3px solid #e05c2a; }
+  .inv-table { width:100%; border-collapse:collapse; font-size:12px; margin-bottom:10px; }
+  .inv-table th { background:#e05c2a; color:#fff; padding:7px 6px; text-align:left; font-size:11px; }
+  .inv-table th:last-child { text-align:right; }
+  .inv-table td { border-bottom:1px solid #f0f0f0; padding:7px 6px; }
+  .inv-table td:last-child { text-align:right; font-weight:700; }
+  .inv-table tr:nth-child(even) td { background:#fafafa; }
+  .inv-totals { background:#f8f8f8; border-radius:8px; padding:10px; }
+  .inv-tot-row { display:flex; justify-content:space-between; font-size:12px; padding:3px 0; color:#555; }
+  .inv-grand { display:flex; justify-content:space-between; font-size:16px; font-weight:900; color:#e05c2a; padding-top:8px; margin-top:6px; border-top:2px solid #e05c2a; }
+  .inv-due { display:flex; justify-content:space-between; font-size:13px; font-weight:800; color:#e74c3c; padding:6px 0; }
+  .inv-footer { text-align:center; font-size:10px; color:#aaa; padding:10px 14px; border-top:1px solid #f0f0f0; margin-top:8px; }
+
+  /* STOCK LOW */
+  .stock-low { color: var(--red); }
+  .stock-ok { color: var(--green); }
+
+  /* TABS */
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom:2px; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tab-btn {
+    padding: 7px 14px; border: 1.5px solid var(--border); border-radius: 20px;
+    background: none; color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap; font-weight:600;
+    transition: all 0.15s;
+  }
+  .tab-btn.active { background: var(--accent); color: #111; border-color: var(--accent); }
+
+  /* P&L */
+  .pl-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .pl-total { display: flex; justify-content: space-between; padding: 12px 0; font-size: 17px; font-weight: 800; }
+
+  /* SEARCH */
+  .search-box {
+    width: 100%; background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 10px; color: var(--text); font-size: 13px;
+    padding: 10px 13px; margin-bottom: 12px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box:focus { border-color: var(--accent); }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; padding: 32px 0; color: var(--muted); font-size: 13px; }
+  .empty-icon { font-size: 38px; margin-bottom: 8px; }
+
+  /* LEDGER ENTRIES */
+  .ledger-entry { padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .ledger-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* FILTER */
+  .filter-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .filter-row select {
+    flex: 1; background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 10px; color: var(--text); font-size: 12px; padding: 9px 11px; outline: none;
+    -webkit-appearance: none; appearance: none;
+  }
+
+  .divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+  /* TOAST */
+  .toast {
+    position:fixed; bottom:90px; left:50%; transform:translateX(-50%);
+    background:var(--green); color:#111; padding:10px 20px; border-radius:20px;
+    font-size:13px; font-weight:700; z-index:999; opacity:0;
+    transition: opacity 0.3s; pointer-events:none; white-space:nowrap;
+  }
+  .toast.show { opacity:1; }
+
+  /* ESTIMATE SECTION HEADER */
+  .est-sec { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-weight:700; margin:10px 0 6px; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">🏗</div>
+  <div class="topbar-info">
+    <div class="topbar-title">M. MURAD BUILDING MATERIAL</div>
+    <div class="topbar-sub">Prop: Manzar Hussain · 03086235608</div>
+  </div>
+  <div class="topbar-date" id="topbarDate"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== DASHBOARD ===== -->
+<div class="page active" id="page-dashboard">
+
+  <div class="stats-grid">
+    <div class="stat-box green">
+      <div class="stat-label">Today's Sales</div>
+      <div class="stat-value green" id="dash-today-sales">Rs 0</div>
+    </div>
+    <div class="stat-box red">
+      <div class="stat-label">Receivable</div>
+      <div class="stat-value red" id="dash-receivable">Rs 0</div>
+    </div>
+    <div class="stat-box blue">
+      <div class="stat-label">Payable</div>
+      <div class="stat-value blue" id="dash-payable">Rs 0</div>
+    </div>
+    <div class="stat-box accent">
+      <div class="stat-label">Month Profit</div>
+      <div class="stat-value accent" id="dash-profit">Rs 0</div>
+    </div>
+  </div>
+
+  <!-- STOCK QUICK VIEW -->
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <div class="card-title" style="margin-bottom:0">📦 Stock Overview</div>
+      <button class="btn btn-sm btn-primary" onclick="showPage('stock',null)" style="font-size:10px;padding:5px 10px">View All</button>
+    </div>
+    <div class="stock-mini-grid" id="dash-stock-grid">
+      <div class="empty" style="padding:12px;grid-column:1/-1;font-size:12px">No products added yet</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚠️ Low Stock Alert</div>
+    <div id="low-stock-list"><div class="empty" style="padding:12px;font-size:12px">All stock OK ✓</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Recent Sales</div>
+    <div id="recent-sales-list"><div class="empty" style="padding:12px;font-size:12px">No sales yet</div></div>
+  </div>
+</div>
+
+<!-- ===== CUSTOMERS ===== -->
+<div class="page" id="page-customers">
+  <div class="sec-header">
+    <div class="sec-title">👤 Customers</div>
+    <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-customer')">+ Add</button>
+  </div>
+  <input class="search-box" placeholder="🔍 Search name / phone..." oninput="renderCustomers(this.value)">
+  <div id="customer-list"></div>
+</div>
+
+<!-- ===== STOCK ===== -->
+<div class="page" id="page-stock">
+  <div class="sec-header">
+    <div class="sec-title">📦 Stock</div>
+    <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-product')">+ Product</button>
+  </div>
+  <div id="stock-list"></div>
+</div>
+
+<!-- ===== SALES / INVOICE ===== -->
+<div class="page" id="page-sales">
+  <div class="sec-header">
+    <div class="sec-title">🧾 Sales & Estimates</div>
+    <button class="btn btn-primary btn-sm" onclick="openModal('modal-new-sale')">+ New</button>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="salesTab('all',this)">All</button>
+    <button class="tab-btn" onclick="salesTab('today',this)">Today</button>
+    <button class="tab-btn" onclick="salesTab('week',this)">This Week</button>
+    <button class="tab-btn" onclick="salesTab('month',this)">This Month</button>
+  </div>
+  <div id="sales-list"></div>
+</div>
+
+<!-- ===== SUPPLIERS ===== -->
+<div class="page" id="page-suppliers">
+  <div class="sec-header">
+    <div class="sec-title">🚛 Suppliers</div>
+    <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-supplier')">+ Add</button>
+  </div>
+  <input class="search-box" placeholder="🔍 Search supplier..." oninput="renderSuppliers(this.value)">
+  <div id="supplier-list"></div>
+</div>
+
+<!-- ===== P&L ===== -->
+<div class="page" id="page-pl">
+  <div class="sec-title" style="margin-bottom:12px">📊 Profit & Loss</div>
+  <div class="filter-row">
+    <select id="pl-period" onchange="renderPL()">
+      <option value="today">Today</option>
+      <option value="week">This Week</option>
+      <option value="month" selected>This Month</option>
+      <option value="all">All Time</option>
+    </select>
+  </div>
+  <div id="pl-report"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottomnav">
+  <button class="nav-btn active" onclick="showPage('dashboard',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Home
+  </button>
+  <button class="nav-btn" onclick="showPage('customers',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    Customers
+  </button>
+  <button class="nav-btn" onclick="showPage('stock',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+    Stock
+  </button>
+  <button class="nav-btn" onclick="showPage('sales',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    Sales
+  </button>
+  <button class="nav-btn" onclick="showPage('suppliers',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+    Suppliers
+  </button>
+  <button class="nav-btn" onclick="showPage('pl',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    P&L
+  </button>
+</div>
+
+<!-- ======= MODALS ======= -->
+
+<!-- ADD CUSTOMER -->
+<div class="modal-overlay" id="modal-add-customer">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Customer <button class="close-btn" onclick="closeModal('modal-add-customer')">✕</button></div>
+    <div class="form-row"><label>Full Name *</label><input id="c-name" placeholder="e.g. Ali Hassan"></div>
+    <div class="form-row"><label>Phone (WhatsApp)</label><input id="c-phone" placeholder="03xx-xxxxxxx" type="tel"></div>
+    <div class="form-row"><label>Address</label><input id="c-address" placeholder="City / Area"></div>
+    <div class="form-row"><label>Opening Balance (Rs) — if already owes</label><input id="c-balance" placeholder="0" type="number" value="0"></div>
+    <button class="btn btn-primary btn-full" style="margin-top:8px" onclick="addCustomer()">💾 Save Customer</button>
+  </div>
+</div>
+
+<!-- CUSTOMER DETAIL / LEDGER -->
+<div class="modal-overlay" id="modal-customer-detail">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title"><span id="cd-name"></span><button class="close-btn" onclick="closeModal('modal-customer-detail')">✕</button></div>
+    <div class="stats-grid" style="margin-bottom:10px">
+      <div class="stat-box red"><div class="stat-label">Balance Due</div><div class="stat-value red" id="cd-balance"></div></div>
+      <div class="stat-box green"><div class="stat-label">Total Paid</div><div class="stat-value green" id="cd-paid"></div></div>
+    </div>
+    <div id="cd-phone" style="font-size:12px;color:var(--muted);margin-bottom:12px"></div>
+    <div class="form-row"><label>Record Customer Payment</label>
+      <div style="display:flex;gap:8px">
+        <input id="cd-payment-amt" placeholder="Amount Rs" type="number" style="flex:1">
+        <input id="cd-payment-note" placeholder="Note" style="flex:1">
+      </div>
+    </div>
+    <button class="btn btn-success btn-sm" onclick="addCustomerPayment()" style="margin-bottom:14px">✓ Record Payment</button>
+    <div class="card-title">Transaction History</div>
+    <div id="cd-ledger"></div>
+  </div>
+</div>
+
+<!-- ADD PRODUCT -->
+<div class="modal-overlay" id="modal-add-product">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Product <button class="close-btn" onclick="closeModal('modal-add-product')">✕</button></div>
+    <div class="form-row"><label>Product Name *</label><input id="p-name" placeholder="e.g. OPC Cement 50kg, Bajri, Reet"></div>
+    <div class="form-2col">
+      <div class="form-row"><label>Unit</label>
+        <select id="p-unit"><option>Bag</option><option>Ton</option><option>Cubic Ft</option><option>Piece</option><option>Truck</option><option>Kg</option><option>Maund</option></select>
+      </div>
+      <div class="form-row"><label>Category</label>
+        <select id="p-category"><option>Cement</option><option>Bajri</option><option>Reet (Sand)</option><option>Bricks</option><option>Steel</option><option>Other</option></select>
+      </div>
+    </div>
+    <div class="form-2col">
+      <div class="form-row"><label>Buy Price (Rs)</label><input id="p-buy" placeholder="Cost" type="number"></div>
+      <div class="form-row"><label>Sell Price (Rs)</label><input id="p-sell" placeholder="Sale" type="number"></div>
+    </div>
+    <div class="form-2col">
+      <div class="form-row"><label>Opening Stock</label><input id="p-qty" placeholder="0" type="number"></div>
+      <div class="form-row"><label>Low Stock Alert At</label><input id="p-alert" placeholder="e.g. 10" type="number"></div>
+    </div>
+    <button class="btn btn-primary btn-full" style="margin-top:8px" onclick="addProduct()">💾 Save Product</button>
+  </div>
+</div>
+
+<!-- STOCK ADJUSTMENT -->
+<div class="modal-overlay" id="modal-stock-adjust">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title"><span id="sa-name"></span><button class="close-btn" onclick="closeModal('modal-stock-adjust')">✕</button></div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:12px">Current Stock: <span id="sa-current" style="color:var(--text);font-weight:800"></span></div>
+    <div class="form-row"><label>Adjustment Type</label>
+      <select id="sa-type"><option value="add">➕ Add Stock (Purchase / Received)</option><option value="remove">➖ Remove (Loss / Return)</option></select>
+    </div>
+    <div class="form-row"><label>Quantity</label><input id="sa-qty" type="number" placeholder="0"></div>
+    <div class="form-row"><label>Note</label><input id="sa-note" placeholder="e.g. New stock from Pakland"></div>
+    <button class="btn btn-primary btn-full" style="margin-top:8px" onclick="adjustStock()">✓ Update Stock</button>
+  </div>
+</div>
+
+<!-- NEW SALE / ESTIMATE -->
+<div class="modal-overlay" id="modal-new-sale">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">New Sale / Estimate <button class="close-btn" onclick="closeModal('modal-new-sale')">✕</button></div>
+    <div class="form-row"><label>Customer</label>
+      <select id="s-customer"><option value="">-- Walk-in / Cash Customer --</option></select>
+    </div>
+    <div class="est-sec">Items</div>
+    <div id="sale-items-container"></div>
+    <button class="btn btn-sm" style="background:var(--border);color:var(--text);margin-bottom:12px;font-weight:600" onclick="addSaleItem()">+ Add Item</button>
+    <div class="form-2col">
+      <div class="form-row"><label>Discount (Rs)</label><input id="s-discount" type="number" value="0" oninput="calcSaleTotal()"></div>
+      <div class="form-row"><label>Payment</label>
+        <select id="s-payment-mode" onchange="togglePartial()"><option value="cash">Cash</option><option value="credit">Credit (Udhaar)</option><option value="partial">Partial</option><option value="estimate">Estimate Only</option></select>
+      </div>
+    </div>
+    <div id="s-partial-row" class="form-row" style="display:none"><label>Amount Paid Now (Rs)</label><input id="s-partial-amt" type="number" value="0" oninput="calcSaleTotal()"></div>
+    <div class="card" style="margin:8px 0;padding:12px">
+      <div class="pl-row" style="font-size:12px"><span>Subtotal</span><span id="s-subtotal">Rs 0</span></div>
+      <div class="pl-row" style="font-size:12px"><span>Discount</span><span id="s-discount-show">Rs 0</span></div>
+      <div class="pl-total"><span>TOTAL</span><span id="s-total" style="color:var(--accent)">Rs 0</span></div>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="saveSale()">💾 Save & Generate</button>
+  </div>
+</div>
+
+<!-- INVOICE / ESTIMATE VIEW -->
+<div class="modal-overlay" id="modal-invoice">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="inv-modal-title">Invoice <button class="close-btn" onclick="closeModal('modal-invoice')">✕</button></div>
+    <div id="invoice-content"></div>
+    <div class="wa-share-row">
+      <button class="btn btn-wa btn-full" onclick="shareWhatsApp()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Share on WhatsApp
+      </button>
+      <button class="btn btn-sm" style="background:var(--card);color:var(--text);border:1px solid var(--border)" onclick="printInvoice()">🖨 Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SUPPLIER -->
+<div class="modal-overlay" id="modal-add-supplier">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Supplier <button class="close-btn" onclick="closeModal('modal-add-supplier')">✕</button></div>
+    <div class="form-row"><label>Supplier Name *</label><input id="sup-name" placeholder="e.g. Pakland Cement Co."></div>
+    <div class="form-row"><label>Phone (WhatsApp)</label><input id="sup-phone" type="tel" placeholder="03xx-xxxxxxx"></div>
+    <div class="form-row"><label>Material Supplied</label><input id="sup-product" placeholder="e.g. OPC Cement, Bajri"></div>
+    <div class="form-row"><label>Opening Balance Payable (Rs)</label><input id="sup-balance" type="number" value="0" placeholder="0"></div>
+    <button class="btn btn-primary btn-full" style="margin-top:8px" onclick="addSupplier()">💾 Save Supplier</button>
+  </div>
+</div>
+
+<!-- SUPPLIER DETAIL -->
+<div class="modal-overlay" id="modal-supplier-detail">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title"><span id="sd-name"></span><button class="close-btn" onclick="closeModal('modal-supplier-detail')">✕</button></div>
+    <div class="stats-grid" style="margin-bottom:10px">
+      <div class="stat-box blue"><div class="stat-label">Balance Payable</div><div class="stat-value blue" id="sd-balance"></div></div>
+      <div class="stat-box green"><div class="stat-label">Total Paid</div><div class="stat-value green" id="sd-paid"></div></div>
+    </div>
+    <div class="form-row"><label>Record Payment to Supplier</label>
+      <div style="display:flex;gap:8px">
+        <input id="sd-payment-amt" placeholder="Amount Rs" type="number" style="flex:1">
+        <input id="sd-payment-note" placeholder="Note" style="flex:1">
+      </div>
+    </div>
+    <div class="form-row"><label>Add Purchase Invoice</label>
+      <div style="display:flex;gap:8px">
+        <input id="sd-purchase-amt" placeholder="Invoice Amount Rs" type="number" style="flex:1">
+        <input id="sd-purchase-note" placeholder="e.g. 100 bags OPC" style="flex:1">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <button class="btn btn-success btn-sm" onclick="addSupplierPayment()">✓ Pay</button>
+      <button class="btn btn-primary btn-sm" onclick="addSupplierPurchase()">+ Purchase</button>
+    </div>
+    <div class="card-title">Ledger</div>
+    <div id="sd-ledger"></div>
+  </div>
+</div>
+
+<script>
+// ==================== SHOP INFO ====================
+const SHOP = {
+  name: 'M. MURAD BUILDING MATERIAL STORE',
+  prop: 'Proprietor: Manzar Hussain',
+  phone: '03086235608',
+  address: 'Al-Kabir Town, Raiwind Road, Lahore',
+  wa: '923086235608'
+};
+
+// ==================== DATA ====================
+const DB = {
+  get: (k) => { try { return JSON.parse(localStorage.getItem('murad_'+k)) || [] } catch(e){ return [] } },
+  set: (k,v) => localStorage.setItem('murad_'+k, JSON.stringify(v)),
+};
+
+let currentCustomerId = null;
+let currentSupplierId = null;
+let currentStockId = null;
+let saleItemCount = 0;
+let salesFilter = 'all';
+let currentSaleData = null;
+
+// ==================== HELPERS ====================
+function fmt(n) { return 'Rs ' + Math.abs(Number(n)||0).toLocaleString('en-PK'); }
+function today() { return new Date().toISOString().split('T')[0]; }
+function fmtDate(d) {
+  if(!d) return '';
+  const dt = new Date(d);
+  return dt.toLocaleDateString('en-PK', {day:'2-digit', month:'short', year:'numeric'});
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+function showToast(msg, color='var(--green)') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = color;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ==================== NAVIGATION ====================
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(id==='customers') renderCustomers();
+  if(id==='stock') renderStock();
+  if(id==='sales') renderSales();
+  if(id==='suppliers') renderSuppliers();
+  if(id==='pl') renderPL();
+  if(id==='dashboard') renderDashboard();
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  if(id==='modal-new-sale') initSaleForm();
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', function(e){ if(e.target===this) this.classList.remove('open'); });
+});
+
+// ==================== DATE ====================
+function updateDate() {
+  const el = document.getElementById('topbarDate');
+  const d = new Date();
+  el.innerHTML = d.toLocaleDateString('en-PK', {day:'2-digit', month:'short'}) + '<br>' + d.toLocaleTimeString('en-PK', {hour:'2-digit', minute:'2-digit'});
+}
+setInterval(updateDate, 30000);
+updateDate();
+
+// ==================== DASHBOARD ====================
+const CATEGORY_ICONS = {'Cement':'🏭','Bajri':'🪨','Reet (Sand)':'⛱️','Bricks':'🧱','Steel':'🔩','Other':'📦'};
+
+function renderDashboard() {
+  const sales = DB.get('sales');
+  const tod = today();
+  const todayTotal = sales.filter(s=>s.date===tod).reduce((a,s)=>a+(s.total||0),0);
+
+  const customers = DB.get('customers');
+  let receivable = 0;
+  customers.forEach(c => { receivable += getCustomerBalance(c.id); });
+
+  const suppliers = DB.get('suppliers');
+  let payable = 0;
+  suppliers.forEach(s => { payable += getSupplierBalance(s.id); });
+
+  document.getElementById('dash-today-sales').textContent = fmt(todayTotal);
+  document.getElementById('dash-receivable').textContent = fmt(receivable);
+  document.getElementById('dash-payable').textContent = fmt(payable);
+  document.getElementById('dash-profit').textContent = fmt(calcMonthProfit());
+
+  // Stock Mini Grid
+  const products = DB.get('products');
+  const stockEl = document.getElementById('dash-stock-grid');
+  if(products.length===0) {
+    stockEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:12px;color:var(--muted);font-size:12px">No products — <button onclick="openModal(\'modal-add-product\')" style="background:none;border:none;color:var(--accent);cursor:pointer;font-weight:700">Add now</button></div>';
+  } else {
+    stockEl.innerHTML = products.slice(0,9).map(p => {
+      const low = p.alertQty && p.qty <= p.alertQty;
+      const icon = CATEGORY_ICONS[p.category]||'📦';
+      return `<div class="stock-mini ${low?'low':'ok'}" onclick="openStockAdjust('${p.id}')">
+        <div class="stock-mini-icon">${icon}</div>
+        <div class="stock-mini-name">${p.name}</div>
+        <div class="stock-mini-qty">${p.qty}</div>
+        <div class="stock-mini-unit">${p.unit}</div>
+        ${low?'<div style="font-size:9px;color:var(--red);font-weight:700;margin-top:2px">LOW!</div>':''}
+      </div>`;
+    }).join('');
+  }
+
+  // Low Stock List
+  const lowStock = products.filter(p=>p.alertQty&&p.qty<=p.alertQty);
+  const lsEl = document.getElementById('low-stock-list');
+  lsEl.innerHTML = lowStock.length===0
+    ? '<div class="empty" style="padding:10px;font-size:12px">All stock OK ✓</div>'
+    : lowStock.map(p=>`<div class="list-item">
+        <div><div class="list-main">${p.name}</div><div class="list-sub">${p.category}</div></div>
+        <div class="list-right"><span class="stock-low">${p.qty} ${p.unit}</span><br><span class="badge badge-red">LOW</span></div>
+      </div>`).join('');
+
+  // Recent Sales
+  const recent = [...sales].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,5);
+  const rsEl = document.getElementById('recent-sales-list');
+  rsEl.innerHTML = recent.length===0
+    ? '<div class="empty" style="padding:10px;font-size:12px">No sales yet</div>'
+    : recent.map(s=>`<div class="list-item" onclick="showInvoiceById('${s.id}')" style="cursor:pointer">
+        <div><div class="list-main">${s.customerName||'Walk-in'}</div><div class="list-sub">${fmtDate(s.date)} · ${s.items?.length||0} items</div></div>
+        <div class="list-right"><div style="color:var(--accent);font-weight:700">${fmt(s.total)}</div><span class="badge ${s.paymentMode==='cash'?'badge-green':s.paymentMode==='estimate'?'badge-blue':s.paymentMode==='credit'?'badge-red':'badge-orange'}">${(s.paymentMode||'').toUpperCase()}</span></div>
+      </div>`).join('');
+}
+
+function calcMonthProfit() {
+  const now = new Date();
+  return DB.get('sales')
+    .filter(s=>{const d=new Date(s.date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();})
+    .reduce((a,s)=>a+(s.profit||0),0);
+}
+
+// ==================== CUSTOMERS ====================
+function addCustomer() {
+  const name = document.getElementById('c-name').value.trim();
+  if(!name){alert('Please enter customer name');return;}
+  const c = {
+    id:uid(), name,
+    phone: document.getElementById('c-phone').value.trim(),
+    address: document.getElementById('c-address').value.trim(),
+    openingBalance: parseFloat(document.getElementById('c-balance').value)||0,
+    createdAt: new Date().toISOString()
+  };
+  const customers = DB.get('customers');
+  customers.push(c);
+  DB.set('customers', customers);
+  ['c-name','c-phone','c-address'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('c-balance').value='0';
+  closeModal('modal-add-customer');
+  showToast('✓ Customer added');
+  renderCustomers();
+  renderDashboard();
+}
+
+function getCustomerBalance(cid) {
+  const c = DB.get('customers').find(x=>x.id===cid);
+  if(!c) return 0;
+  return (c.openingBalance||0) + DB.get('ledger_'+cid).reduce((a,e)=>{
+    if(e.type==='sale') return a+e.amount;
+    if(e.type==='payment') return a-e.amount;
+    return a;
+  },0);
+}
+function getCustomerPaid(cid) {
+  return DB.get('ledger_'+cid).filter(e=>e.type==='payment').reduce((a,e)=>a+e.amount,0);
+}
+
+function renderCustomers(search='') {
+  let list = DB.get('customers');
+  if(search) list=list.filter(c=>c.name.toLowerCase().includes(search.toLowerCase())||(c.phone||'').includes(search));
+  list.sort((a,b)=>a.name.localeCompare(b.name));
+  const el = document.getElementById('customer-list');
+  if(list.length===0){el.innerHTML='<div class="empty"><div class="empty-icon">👤</div>No customers yet</div>';return;}
+  el.innerHTML = list.map(c=>{
+    const bal = getCustomerBalance(c.id);
+    return `<div class="card" onclick="openCustomerDetail('${c.id}')" style="cursor:pointer;active:opacity:0.8">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:14px;font-weight:700">${c.name}</div>
+          <div style="font-size:11px;color:var(--muted)">${c.phone?'📞 '+c.phone:''}${c.address?' · '+c.address:''}</div>
+        </div>
+        <div style="text-align:right;margin-left:8px">
+          <div class="${bal>0?'amount-due':bal<0?'amount-paid':'amount-zero'}">${bal>0?fmt(bal):bal<0?'+'+fmt(-bal):'Clear'}</div>
+          <div style="font-size:10px;color:var(--muted)">${bal>0?'owes':bal<0?'advance':''}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openCustomerDetail(cid) {
+  currentCustomerId = cid;
+  const c = DB.get('customers').find(x=>x.id===cid);
+  if(!c) return;
+  document.getElementById('cd-name').textContent = c.name;
+  document.getElementById('cd-phone').textContent = c.phone?'📞 '+c.phone:'';
+  document.getElementById('cd-balance').textContent = fmt(getCustomerBalance(cid));
+  document.getElementById('cd-paid').textContent = fmt(getCustomerPaid(cid));
+  renderCustomerLedger(cid);
+  openModal('modal-customer-detail');
+}
+
+function renderCustomerLedger(cid) {
+  const c = DB.get('customers').find(x=>x.id===cid);
+  const ledger = DB.get('ledger_'+cid);
+  const el = document.getElementById('cd-ledger');
+  let entries = [];
+  if(c.openingBalance>0) entries.push({date:c.createdAt,desc:'Opening Balance',amount:c.openingBalance,type:'opening'});
+  entries = entries.concat(ledger).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(entries.length===0){el.innerHTML='<div class="empty" style="padding:14px;font-size:12px">No transactions yet</div>';return;}
+  el.innerHTML = entries.map(e=>{
+    const color = e.type==='payment'?'var(--green)':e.type==='sale'?'var(--red)':'var(--muted)';
+    const sign = e.type==='payment'?'− ':'+ ';
+    return `<div class="ledger-entry">
+      <div style="display:flex;justify-content:space-between">
+        <div style="font-size:13px">${e.desc||(e.type==='payment'?'Payment received':'Sale credit')}</div>
+        <div style="color:${color};font-weight:800;font-size:13px">${sign}${fmt(e.amount)}</div>
+      </div>
+      <div class="ledger-meta">${fmtDate(e.date)}</div>
+    </div>`;
+  }).join('');
+}
+
+function addCustomerPayment() {
+  const amt = parseFloat(document.getElementById('cd-payment-amt').value)||0;
+  if(!amt||!currentCustomerId){alert('Enter amount');return;}
+  const note = document.getElementById('cd-payment-note').value.trim();
+  const ledger = DB.get('ledger_'+currentCustomerId);
+  ledger.push({id:uid(),type:'payment',amount:amt,desc:note||'Payment received',date:new Date().toISOString()});
+  DB.set('ledger_'+currentCustomerId,ledger);
+  document.getElementById('cd-payment-amt').value='';
+  document.getElementById('cd-payment-note').value='';
+  showToast('✓ Payment recorded');
+  openCustomerDetail(currentCustomerId);
+  renderDashboard();
+}
+
+// ==================== STOCK ====================
+function addProduct() {
+  const name = document.getElementById('p-name').value.trim();
+  if(!name){alert('Enter product name');return;}
+  const p = {
+    id:uid(), name,
+    unit: document.getElementById('p-unit').value,
+    category: document.getElementById('p-category').value,
+    buyPrice: parseFloat(document.getElementById('p-buy').value)||0,
+    sellPrice: parseFloat(document.getElementById('p-sell').value)||0,
+    qty: parseFloat(document.getElementById('p-qty').value)||0,
+    alertQty: parseFloat(document.getElementById('p-alert').value)||0,
+    createdAt: new Date().toISOString()
+  };
+  const products = DB.get('products');
+  products.push(p);
+  DB.set('products', products);
+  ['p-name','p-buy','p-sell','p-qty','p-alert'].forEach(id=>document.getElementById(id).value='');
+  closeModal('modal-add-product');
+  showToast('✓ Product added');
+  renderStock();
+  renderDashboard();
+}
+
+function renderStock() {
+  const products = DB.get('products');
+  const el = document.getElementById('stock-list');
+  if(products.length===0){el.innerHTML='<div class="empty"><div class="empty-icon">📦</div>No products yet<br><small style="font-size:11px">Tap + Product to add</small></div>';return;}
+  const cats = [...new Set(products.map(p=>p.category))];
+  el.innerHTML = cats.map(cat=>{
+    const items = products.filter(p=>p.category===cat);
+    return `<div class="card-title" style="margin-top:10px">${CATEGORY_ICONS[cat]||'📦'} ${cat}</div>`
+      + items.map(p=>{
+          const low = p.alertQty&&p.qty<=p.alertQty;
+          return `<div class="card" style="cursor:pointer" onclick="openStockAdjust('${p.id}')">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div style="font-size:14px;font-weight:700">${p.name}</div>
+                <div style="font-size:11px;color:var(--muted)">Buy: ${fmt(p.buyPrice)} · Sell: ${fmt(p.sellPrice)}</div>
+              </div>
+              <div style="text-align:right">
+                <div class="${low?'stock-low':'stock-ok'}" style="font-size:18px;font-weight:800">${p.qty} <span style="font-size:11px">${p.unit}</span></div>
+                ${low?'<span class="badge badge-red">LOW STOCK</span>':'<span class="badge badge-green">OK</span>'}
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+  }).join('');
+}
+
+function openStockAdjust(pid) {
+  currentStockId = pid;
+  const p = DB.get('products').find(x=>x.id===pid);
+  if(!p) return;
+  document.getElementById('sa-name').textContent = p.name;
+  document.getElementById('sa-current').textContent = p.qty + ' ' + p.unit;
+  document.getElementById('sa-qty').value='';
+  document.getElementById('sa-note').value='';
+  openModal('modal-stock-adjust');
+}
+
+function adjustStock() {
+  const qty = parseFloat(document.getElementById('sa-qty').value)||0;
+  if(!qty||!currentStockId){alert('Enter quantity');return;}
+  const products = DB.get('products');
+  const idx = products.findIndex(p=>p.id===currentStockId);
+  if(idx===-1) return;
+  const type = document.getElementById('sa-type').value;
+  if(type==='add') products[idx].qty += qty;
+  else products[idx].qty = Math.max(0, products[idx].qty - qty);
+  DB.set('products', products);
+  closeModal('modal-stock-adjust');
+  showToast('✓ Stock updated');
+  renderStock();
+  renderDashboard();
+}
+
+// ==================== SALES ====================
+function initSaleForm() {
+  const customers = DB.get('customers');
+  document.getElementById('s-customer').innerHTML =
+    '<option value="">-- Walk-in / Cash Customer --</option>' +
+    customers.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  document.getElementById('sale-items-container').innerHTML='';
+  saleItemCount=0;
+  document.getElementById('s-discount').value='0';
+  document.getElementById('s-payment-mode').value='cash';
+  document.getElementById('s-partial-row').style.display='none';
+  addSaleItem();
+  calcSaleTotal();
+}
+
+function togglePartial() {
+  const mode = document.getElementById('s-payment-mode').value;
+  document.getElementById('s-partial-row').style.display = mode==='partial'?'block':'none';
+  calcSaleTotal();
+}
+
+function addSaleItem() {
+  const products = DB.get('products');
+  const i = saleItemCount++;
+  const div = document.createElement('div');
+  div.id='sale-item-'+i;
+  div.style.cssText='background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px';
+  div.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+      <span style="font-size:11px;color:var(--muted);font-weight:700">ITEM ${i+1}</span>
+      <button onclick="this.closest('[id^=sale-item-]').remove();calcSaleTotal()" style="background:rgba(231,76,60,0.15);border:none;color:var(--red);cursor:pointer;font-size:12px;padding:3px 8px;border-radius:6px;font-weight:700">✕ Remove</button>
+    </div>
+    <div class="form-row" style="margin-bottom:7px">
+      <select class="si-product" onchange="fillSaleItemPrice(this)" style="width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;color:var(--text);padding:10px;font-size:13px;-webkit-appearance:none">
+        <option value="">Select product...</option>
+        ${products.map(p=>`<option value="${p.id}" data-sell="${p.sellPrice}" data-buy="${p.buyPrice}" data-stock="${p.qty}" data-unit="${p.unit}">${p.name} (${p.qty} ${p.unit} available)</option>`).join('')}
+      </select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px">
+      <div><label style="font-size:10px;color:var(--muted);font-weight:600;display:block;margin-bottom:3px">Qty</label>
+        <input class="si-qty" type="number" value="1" oninput="calcSaleTotal()" style="width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;color:var(--text);padding:9px;font-size:14px;font-weight:700"></div>
+      <div><label style="font-size:10px;color:var(--muted);font-weight:600;display:block;margin-bottom:3px">Rate (Rs)</label>
+        <input class="si-rate" type="number" oninput="calcSaleTotal()" style="width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;color:var(--text);padding:9px;font-size:14px"></div>
+      <div><label style="font-size:10px;color:var(--muted);font-weight:600;display:block;margin-bottom:3px">Amount</label>
+        <input class="si-amount" readonly style="width:100%;background:var(--border);border:1.5px solid var(--border);border-radius:8px;color:var(--accent);padding:9px;font-size:14px;font-weight:800"></div>
+    </div>`;
+  document.getElementById('sale-items-container').appendChild(div);
+}
+
+function fillSaleItemPrice(sel) {
+  const opt = sel.options[sel.selectedIndex];
+  const container = sel.closest('[id^="sale-item-"]');
+  if(!container) return;
+  const rateInput = container.querySelector('.si-rate');
+  if(rateInput && opt.dataset.sell) rateInput.value = opt.dataset.sell;
+  calcSaleTotal();
+}
+
+function calcSaleTotal() {
+  let subtotal = 0;
+  document.querySelectorAll('[id^="sale-item-"]').forEach(div=>{
+    const qty = parseFloat(div.querySelector('.si-qty')?.value)||0;
+    const rate = parseFloat(div.querySelector('.si-rate')?.value)||0;
+    const amt = qty*rate;
+    if(div.querySelector('.si-amount')) div.querySelector('.si-amount').value = amt>0?amt:'';
+    subtotal+=amt;
+  });
+  const discount = parseFloat(document.getElementById('s-discount').value)||0;
+  const total = subtotal-discount;
+  document.getElementById('s-subtotal').textContent=fmt(subtotal);
+  document.getElementById('s-discount-show').textContent=fmt(discount);
+  document.getElementById('s-total').textContent=fmt(total);
+}
+
+function saveSale() {
+  const items=[], products=DB.get('products');
+  let subtotal=0, profit=0, stockOk=true;
+
+  document.querySelectorAll('[id^="sale-item-"]').forEach(div=>{
+    const sel=div.querySelector('.si-product');
+    const qty=parseFloat(div.querySelector('.si-qty')?.value)||0;
+    const rate=parseFloat(div.querySelector('.si-rate')?.value)||0;
+    if(!sel?.value||!qty||!rate) return;
+    const p=products.find(x=>x.id===sel.value);
+    const mode=document.getElementById('s-payment-mode').value;
+    if(p && p.qty<qty && mode!=='estimate'){alert(`Not enough stock for ${p.name}. Available: ${p.qty} ${p.unit}`);stockOk=false;return;}
+    const amt=qty*rate;
+    subtotal+=amt;
+    profit+=amt-(p?p.buyPrice*qty:0);
+    items.push({productId:sel.value,productName:p?.name||'',qty,rate,amount:amt,unit:p?.unit||''});
+  });
+
+  if(!stockOk) return;
+  if(items.length===0){alert('Add at least one item');return;}
+
+  const discount=parseFloat(document.getElementById('s-discount').value)||0;
+  const total=subtotal-discount;
+  profit-=discount;
+  const mode=document.getElementById('s-payment-mode').value;
+  const partialAmt=mode==='partial'?(parseFloat(document.getElementById('s-partial-amt').value)||0):0;
+  const customerId=document.getElementById('s-customer').value;
+  const customer=DB.get('customers').find(c=>c.id===customerId);
+
+  const sale={
+    id:uid(), date:today(), createdAt:new Date().toISOString(),
+    customerId:customerId||null, customerName:customer?.name||'Walk-in Customer',
+    customerPhone: customer?.phone||'',
+    items, subtotal, discount, total,
+    profit: mode==='estimate'?0:profit,
+    paymentMode:mode,
+    amountPaid:mode==='cash'?total:mode==='credit'?0:mode==='estimate'?0:partialAmt,
+    balanceDue:mode==='cash'?0:mode==='estimate'?0:mode==='credit'?total:total-partialAmt
+  };
+
+  // Don't save as real sale if estimate only
+  if(mode!=='estimate') {
+    const sales=DB.get('sales');
+    sales.push(sale);
+    DB.set('sales',sales);
+    // Deduct stock
+    const updProds=DB.get('products');
+    items.forEach(item=>{const idx=updProds.findIndex(p=>p.id===item.productId);if(idx!==-1)updProds[idx].qty-=item.qty;});
+    DB.set('products',updProds);
+    // Credit ledger
+    if(customerId&&(mode==='credit'||mode==='partial')&&sale.balanceDue>0){
+      const ledger=DB.get('ledger_'+customerId);
+      ledger.push({id:uid(),type:'sale',amount:sale.balanceDue,desc:`Sale on ${mode}`,date:new Date().toISOString(),saleId:sale.id});
+      DB.set('ledger_'+customerId,ledger);
+    }
+  }
+
+  currentSaleData = sale;
+  closeModal('modal-new-sale');
+  renderDashboard();
+  renderSales();
+  showToast(mode==='estimate'?'✓ Estimate ready':'✓ Sale saved!');
+  showInvoice(sale);
+}
+
+function salesTab(filter,btn) {
+  salesFilter=filter;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderSales();
+}
+
+function renderSales() {
+  let sales=DB.get('sales');
+  const now=new Date();
+  if(salesFilter==='today') sales=sales.filter(s=>s.date===today());
+  else if(salesFilter==='week'){const wk=new Date(now);wk.setDate(now.getDate()-7);sales=sales.filter(s=>new Date(s.date)>=wk);}
+  else if(salesFilter==='month') sales=sales.filter(s=>{const d=new Date(s.date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();});
+  sales.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const el=document.getElementById('sales-list');
+  if(sales.length===0){el.innerHTML='<div class="empty"><div class="empty-icon">🧾</div>No sales found</div>';return;}
+  el.innerHTML=sales.map(s=>`
+    <div class="card" onclick="showInvoiceById('${s.id}')" style="cursor:pointer">
+      <div style="display:flex;justify-content:space-between">
+        <div>
+          <div style="font-size:14px;font-weight:700">${s.customerName}</div>
+          <div style="font-size:11px;color:var(--muted)">${fmtDate(s.date)} · ${s.items?.length||0} items</div>
+          ${s.profit?`<div style="font-size:11px;color:var(--green);margin-top:2px">Profit: ${fmt(s.profit)}</div>`:''}
+        </div>
+        <div style="text-align:right">
+          <div style="color:var(--accent);font-weight:800;font-size:15px">${fmt(s.total)}</div>
+          <span class="badge ${s.paymentMode==='cash'?'badge-green':s.paymentMode==='estimate'?'badge-blue':s.paymentMode==='credit'?'badge-red':'badge-orange'}">${(s.paymentMode||'').toUpperCase()}</span>
+          ${s.balanceDue>0?`<div style="font-size:11px;color:var(--red);font-weight:700">Due: ${fmt(s.balanceDue)}</div>`:''}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ==================== INVOICE / ESTIMATE ====================
+function buildInvoiceHTML(s) {
+  const isEst = s.paymentMode==='estimate';
+  const rows=(s.items||[]).map(i=>`<tr>
+    <td>${i.productName}</td>
+    <td style="text-align:center">${i.qty} ${i.unit}</td>
+    <td style="text-align:right">${(i.rate||0).toLocaleString('en-PK')}</td>
+    <td>${(i.amount||0).toLocaleString('en-PK')}</td>
+  </tr>`).join('');
+
+  return `<div class="inv-wrap">
+    <div class="inv-head">
+      <div class="inv-shop-name">${SHOP.name}</div>
+      <div class="inv-prop">${SHOP.prop}</div>
+      <div class="inv-phone">📞 ${SHOP.phone}</div>
+      <div style="font-size:10px;opacity:0.85;margin-top:2px">${SHOP.address}</div>
+    </div>
+    <div class="inv-body">
+      <div class="inv-meta">
+        <span><b>${isEst?'ESTIMATE':'INVOICE'} #:</b> ${s.id.slice(-6).toUpperCase()}</span>
+        <span><b>Date:</b> ${fmtDate(s.date)}</span>
+      </div>
+      <div class="inv-cust">
+        👤 <b>${s.customerName}</b>${s.customerPhone?' · 📞 '+s.customerPhone:''}
+      </div>
+      <table class="inv-table">
+        <thead><tr><th>Item</th><th style="text-align:center">Qty</th><th style="text-align:right">Rate</th><th style="text-align:right">Amount</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="inv-totals">
+        <div class="inv-tot-row"><span>Subtotal</span><span>Rs ${(s.subtotal||0).toLocaleString('en-PK')}</span></div>
+        ${s.discount?`<div class="inv-tot-row"><span>Discount</span><span>− Rs ${(s.discount||0).toLocaleString('en-PK')}</span></div>`:''}
+        <div class="inv-grand"><span>${isEst?'ESTIMATE TOTAL':'TOTAL'}</span><span>Rs ${(s.total||0).toLocaleString('en-PK')}</span></div>
+        ${s.balanceDue>0?`<div class="inv-tot-row"><span>Paid Now</span><span>Rs ${(s.amountPaid||0).toLocaleString('en-PK')}</span></div>
+        <div class="inv-due"><span>⚠️ Balance Due</span><span>Rs ${(s.balanceDue||0).toLocaleString('en-PK')}</span></div>`:''}
+        ${s.paymentMode==='cash'?'<div style="color:#27ae60;font-size:12px;font-weight:700;padding-top:6px">✓ PAID IN FULL (CASH)</div>':''}
+      </div>
+      <div class="inv-footer">${isEst?'This is an estimate — prices may change.':'Thank you for your business!'}<br>${SHOP.name} · ${SHOP.phone}</div>
+    </div>
+  </div>`;
+}
+
+function showInvoice(sale) {
+  currentSaleData = sale;
+  const isEst = sale.paymentMode==='estimate';
+  document.getElementById('inv-modal-title').innerHTML = (isEst?'📋 Estimate':'🧾 Invoice') + ` <button class="close-btn" onclick="closeModal('modal-invoice')">✕</button>`;
+  document.getElementById('invoice-content').innerHTML = buildInvoiceHTML(sale);
+  openModal('modal-invoice');
+}
+
+function showInvoiceById(sid) {
+  const sale=DB.get('sales').find(s=>s.id===sid);
+  if(sale) showInvoice(sale);
+}
+
+function buildWhatsAppText(s) {
+  const isEst = s.paymentMode==='estimate';
+  const lines = [
+    `*${SHOP.name}*`,
+    `${SHOP.prop} | 📞 ${SHOP.phone}`,
+    `${SHOP.address}`,
+    ``,
+    `*${isEst?'ESTIMATE':'INVOICE'} #${s.id.slice(-6).toUpperCase()}*`,
+    `📅 Date: ${fmtDate(s.date)}`,
+    `👤 Customer: ${s.customerName}`,
+    ``,
+    `*Items:*`,
+  ];
+  (s.items||[]).forEach(i=>{
+    lines.push(`• ${i.productName}: ${i.qty} ${i.unit} × Rs ${(i.rate||0).toLocaleString('en-PK')} = *Rs ${(i.amount||0).toLocaleString('en-PK')}*`);
+  });
+  lines.push('');
+  if(s.discount) lines.push(`Discount: − Rs ${(s.discount||0).toLocaleString('en-PK')}`);
+  lines.push(`*${isEst?'Estimate Total':'TOTAL'}: Rs ${(s.total||0).toLocaleString('en-PK')}*`);
+  if(s.balanceDue>0) {
+    lines.push(`Paid: Rs ${(s.amountPaid||0).toLocaleString('en-PK')}`);
+    lines.push(`*⚠️ Balance Due: Rs ${(s.balanceDue||0).toLocaleString('en-PK')}*`);
+  }
+  if(s.paymentMode==='cash') lines.push('✅ Paid in Full (Cash)');
+  lines.push('');
+  lines.push(`_${isEst?'This is an estimate.':'Thank you for your business!'}_`);
+  return lines.join('\n');
+}
+
+function shareWhatsApp() {
+  if(!currentSaleData){alert('No data to share');return;}
+  const text = buildWhatsAppText(currentSaleData);
+  const phone = currentSaleData.customerPhone ? currentSaleData.customerPhone.replace(/\D/g,'') : '';
+  const wa = phone
+    ? `https://wa.me/${phone.startsWith('0')?'92'+phone.slice(1):phone}?text=${encodeURIComponent(text)}`
+    : `https://wa.me/?text=${encodeURIComponent(text)}`;
+  window.open(wa, '_blank');
+}
+
+function printInvoice() {
+  const inv=document.getElementById('invoice-content').innerHTML;
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>${SHOP.name}</title><meta charset="UTF-8"><style>
+    body{font-family:sans-serif;margin:0;padding:16px;background:#fff}
+    .inv-wrap{max-width:380px;margin:0 auto;border:1px solid #ddd;border-radius:12px;overflow:hidden}
+    .inv-head{background:linear-gradient(135deg,#e05c2a,#f5a623);padding:16px;color:#fff;text-align:center}
+    .inv-shop-name{font-size:16px;font-weight:900;text-transform:uppercase}
+    .inv-prop,.inv-phone{font-size:11px;margin-top:2px}
+    .inv-body{padding:14px}
+    .inv-meta{display:flex;justify-content:space-between;font-size:11px;color:#555;margin-bottom:10px}
+    .inv-cust{font-size:13px;font-weight:700;padding:8px 10px;background:#f8f8f8;border-radius:8px;border-left:3px solid #e05c2a;margin-bottom:10px}
+    .inv-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px}
+    .inv-table th{background:#e05c2a;color:#fff;padding:6px;text-align:left}
+    .inv-table th:last-child,.inv-table td:last-child{text-align:right}
+    .inv-table td{border-bottom:1px solid #f0f0f0;padding:6px}
+    .inv-totals{background:#f8f8f8;border-radius:8px;padding:10px}
+    .inv-tot-row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;color:#555}
+    .inv-grand{display:flex;justify-content:space-between;font-size:16px;font-weight:900;color:#e05c2a;padding-top:8px;margin-top:6px;border-top:2px solid #e05c2a}
+    .inv-due{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#e74c3c;padding:6px 0}
+    .inv-footer{text-align:center;font-size:10px;color:#aaa;padding:10px;border-top:1px solid #f0f0f0;margin-top:8px}
+    @media print{body{padding:0}}
+  </style></head><body>${inv}<script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();
+}
+
+// ==================== SUPPLIERS ====================
+function addSupplier() {
+  const name=document.getElementById('sup-name').value.trim();
+  if(!name){alert('Enter supplier name');return;}
+  const s={
+    id:uid(), name,
+    phone:document.getElementById('sup-phone').value.trim(),
+    product:document.getElementById('sup-product').value.trim(),
+    openingBalance:parseFloat(document.getElementById('sup-balance').value)||0,
+    createdAt:new Date().toISOString()
+  };
+  const suppliers=DB.get('suppliers');
+  suppliers.push(s);
+  DB.set('suppliers',suppliers);
+  ['sup-name','sup-phone','sup-product'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('sup-balance').value='0';
+  closeModal('modal-add-supplier');
+  showToast('✓ Supplier added');
+  renderSuppliers();
+}
+
+function getSupplierBalance(sid) {
+  const s=DB.get('suppliers').find(x=>x.id===sid);
+  if(!s) return 0;
+  return (s.openingBalance||0)+DB.get('sup_ledger_'+sid).reduce((a,e)=>{
+    if(e.type==='purchase') return a+e.amount;
+    if(e.type==='payment') return a-e.amount;
+    return a;
+  },0);
+}
+function getSupplierPaid(sid){
+  return DB.get('sup_ledger_'+sid).filter(e=>e.type==='payment').reduce((a,e)=>a+e.amount,0);
+}
+
+function renderSuppliers(search='') {
+  let list=DB.get('suppliers');
+  if(search) list=list.filter(s=>s.name.toLowerCase().includes(search.toLowerCase())||(s.phone||'').includes(search));
+  const el=document.getElementById('supplier-list');
+  if(list.length===0){el.innerHTML='<div class="empty"><div class="empty-icon">🚛</div>No suppliers yet</div>';return;}
+  el.innerHTML=list.map(s=>{
+    const bal=getSupplierBalance(s.id);
+    return `<div class="card" onclick="openSupplierDetail('${s.id}')" style="cursor:pointer">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:14px;font-weight:700">${s.name}</div>
+          <div style="font-size:11px;color:var(--muted)">${s.product||''}${s.phone?' · 📞 '+s.phone:''}</div></div>
+        <div style="text-align:right">
+          <div class="${bal>0?'amount-due':'amount-zero'}">${bal>0?fmt(bal):'Clear'}</div>
+          <div style="font-size:10px;color:var(--muted)">${bal>0?'payable':''}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openSupplierDetail(sid) {
+  currentSupplierId=sid;
+  const s=DB.get('suppliers').find(x=>x.id===sid);
+  if(!s) return;
+  document.getElementById('sd-name').textContent=s.name;
+  document.getElementById('sd-balance').textContent=fmt(getSupplierBalance(sid));
+  document.getElementById('sd-paid').textContent=fmt(getSupplierPaid(sid));
+  renderSupplierLedger(sid);
+  openModal('modal-supplier-detail');
+}
+
+function renderSupplierLedger(sid) {
+  const s=DB.get('suppliers').find(x=>x.id===sid);
+  const ledger=DB.get('sup_ledger_'+sid);
+  const el=document.getElementById('sd-ledger');
+  let entries=[];
+  if(s.openingBalance>0) entries.push({date:s.createdAt,desc:'Opening Balance',amount:s.openingBalance,type:'opening'});
+  entries=entries.concat(ledger).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(entries.length===0){el.innerHTML='<div class="empty" style="padding:14px;font-size:12px">No transactions yet</div>';return;}
+  el.innerHTML=entries.map(e=>{
+    const color=e.type==='payment'?'var(--green)':e.type==='purchase'?'var(--red)':'var(--muted)';
+    return `<div class="ledger-entry">
+      <div style="display:flex;justify-content:space-between">
+        <div style="font-size:13px">${e.desc||e.type}</div>
+        <div style="color:${color};font-weight:800;font-size:13px">${e.type==='payment'?'−':'+'}${fmt(e.amount)}</div>
+      </div>
+      <div class="ledger-meta">${fmtDate(e.date)}</div>
+    </div>`;
+  }).join('');
+}
+
+function addSupplierPayment(){
+  const amt=parseFloat(document.getElementById('sd-payment-amt').value)||0;
+  if(!amt||!currentSupplierId) return;
+  const note=document.getElementById('sd-payment-note').value.trim();
+  const ledger=DB.get('sup_ledger_'+currentSupplierId);
+  ledger.push({id:uid(),type:'payment',amount:amt,desc:note||'Payment to supplier',date:new Date().toISOString()});
+  DB.set('sup_ledger_'+currentSupplierId,ledger);
+  document.getElementById('sd-payment-amt').value='';
+  showToast('✓ Payment recorded');
+  openSupplierDetail(currentSupplierId);
+  renderDashboard();
+}
+
+function addSupplierPurchase(){
+  const amt=parseFloat(document.getElementById('sd-purchase-amt').value)||0;
+  if(!amt||!currentSupplierId) return;
+  const note=document.getElementById('sd-purchase-note').value.trim();
+  const ledger=DB.get('sup_ledger_'+currentSupplierId);
+  ledger.push({id:uid(),type:'purchase',amount:amt,desc:note||'Purchase invoice',date:new Date().toISOString()});
+  DB.set('sup_ledger_'+currentSupplierId,ledger);
+  document.getElementById('sd-purchase-amt').value='';
+  showToast('✓ Purchase added');
+  openSupplierDetail(currentSupplierId);
+  renderDashboard();
+}
+
+// ==================== P&L ====================
+function renderPL(){
+  const period=document.getElementById('pl-period').value;
+  const now=new Date();
+  let sales=DB.get('sales');
+  if(period==='today') sales=sales.filter(s=>s.date===today());
+  else if(period==='week'){const wk=new Date(now);wk.setDate(now.getDate()-7);sales=sales.filter(s=>new Date(s.date)>=wk);}
+  else if(period==='month') sales=sales.filter(s=>{const d=new Date(s.date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();});
+
+  const totalSales=sales.reduce((a,s)=>a+(s.total||0),0);
+  const totalCost=sales.reduce((a,s)=>a+(s.total-(s.profit||0)),0);
+  const totalDiscount=sales.reduce((a,s)=>a+(s.discount||0),0);
+  const totalProfit=sales.reduce((a,s)=>a+(s.profit||0),0);
+  const cashSales=sales.filter(s=>s.paymentMode==='cash').reduce((a,s)=>a+s.total,0);
+  const creditSales=sales.filter(s=>s.pa
