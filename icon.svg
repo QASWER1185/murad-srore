@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Background gradient -->
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#e05c2a"/>
+      <stop offset="100%" style="stop-color:#f5a623"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.2"/>
+      <stop offset="100%" style="stop-color:#ffffff;stop-opacity:0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded square background -->
+  <rect width="512" height="512" rx="100" ry="100" fill="url(#bg)"/>
+
+  <!-- Shine overlay -->
+  <rect width="512" height="256" rx="100" ry="100" fill="url(#shine)"/>
+
+  <!-- Building/house icon at top -->
+  <g opacity="0.3">
+    <rect x="180" y="60" width="152" height="8" rx="4" fill="white"/>
+    <rect x="200" y="52" width="112" height="12" rx="4" fill="white"/>
+  </g>
+
+  <!-- MM Letters -->
+  <g fill="white">
+    <!-- First M -->
+    <path d="M60 340 L60 180 L130 280 L200 180 L200 340 L175 340 L175 230 L130 300 L85 230 L85 340 Z"/>
+    <!-- Second M -->
+    <path d="M215 340 L215 180 L285 280 L355 180 L355 340 L330 340 L330 230 L285 300 L240 230 L240 340 Z"/>
+  </g>
+
+  <!-- Decorative dots -->
+  <circle cx="390" cy="200" r="18" fill="white" opacity="0.9"/>
+  <circle cx="430" cy="240" r="12" fill="white" opacity="0.6"/>
+  <circle cx="410" cy="270" r="8" fill="white" opacity="0.4"/>
+
+  <!-- Bottom text -->
+  <rect x="60" y="370" width="392" height="3" rx="2" fill="white" opacity="0.4"/>
+  <text x="256" y="420" font-family="Arial Black, Arial" font-weight="900" font-size="42" fill="white" text-anchor="middle" opacity="0.95">MURAD STORE</text>
+  <text x="256" y="460" font-family="Arial, sans-serif" font-size="26" fill="white" text-anchor="middle" opacity="0.75">Building Material</text>
+</svg>
